@@ -146,10 +146,11 @@ fn error_main() -> Result<(), Box<dyn Error>> {
 }
 
 const BEEPRT: c_int = 37155;
+const KNAON_Y41BT: c_int = 59580041; // USB VID:PID 5958:0041
 
 fn setup(ppd: &PpdFile) -> Result<(), Box<dyn Error>> {
     match ppd.raw().model_number {
-        BEEPRT => {
+        BEEPRT | KNAON_Y41BT => {
             // nothing to do here
             Ok(())
         }
@@ -165,7 +166,7 @@ enum MediaTracking {
 
 fn start_page(ppd: &mut PpdFile, header: &cups_page_header2_t) -> Result<(), Box<dyn Error>> {
     match ppd.raw().model_number {
-        BEEPRT => {
+        BEEPRT | KNAON_Y41BT => {
             let dots_per_mm_x = (10 * header.HWResolution[0]).div_ceil(254);
             let dots_per_mm_y = (10 * header.HWResolution[1]).div_ceil(254);
 
@@ -257,7 +258,7 @@ fn output_line(
     buffer: &[u8],
 ) -> Result<(), Box<dyn Error>> {
     match ppd.raw().model_number {
-        BEEPRT => {
+        BEEPRT | KNAON_Y41BT => {
             // Convert 8-bit grayscale to 1-bit black and white
             for chunk in buffer.chunks(8) {
                 let mut out = 0;
@@ -278,7 +279,7 @@ fn output_line(
 
 fn end_page(ppd: &PpdFile, _header: &cups_page_header2_t) -> Result<(), Box<dyn Error>> {
     match ppd.raw().model_number {
-        BEEPRT => {
+        BEEPRT | KNAON_Y41BT => {
             out!("\r\nPRINT 1,1");
         }
         x => unimplemented!("model number {x}"),
